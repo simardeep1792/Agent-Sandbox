@@ -1,10 +1,10 @@
-apiVersion: agentsandbox.io/v1alpha1
+apiVersion: extensions.agents.x-k8s.io/v1alpha1
 kind: SandboxTemplate
 metadata:
   name: python-executor
   namespace: agent-sandbox
 spec:
-  pod:
+  podTemplate:
     metadata:
       labels:
         app: python-executor
@@ -13,7 +13,7 @@ spec:
       runtimeClassName: gvisor
       containers:
       - name: executor
-        image: northamerica-northeast1-docker.pkg.dev/steam-form-478400-u3/agent-sandbox/python-runtime:latest
+        image: us-central1-docker.pkg.dev/steam-form-478400-u3/agent-sandbox/python-runtime:latest
         ports:
         - containerPort: 8000
         resources:
@@ -32,6 +32,8 @@ spec:
           capabilities:
             drop:
             - ALL
+          seccompProfile:
+            type: RuntimeDefault
         volumeMounts:
         - name: tmp
           mountPath: /tmp

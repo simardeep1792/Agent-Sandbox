@@ -76,8 +76,8 @@ This POC does NOT protect against:
 ### 1. Configure GKE Credentials
 
 ```bash
-gcloud container clusters get-credentials autopilot-cluster-1 \
-  --region northamerica-northeast1 \
+gcloud container clusters get-credentials k8s-cluster \
+  --region us-central1 \
   --project steam-form-478400-u3
 ```
 
@@ -91,7 +91,7 @@ kubectl apply -f https://github.com/kubernetes-sigs/agent-sandbox/releases/lates
 
 ```bash
 export PROJECT_ID=steam-form-478400-u3
-export REGION=northamerica-northeast1
+export REGION=us-central1
 ./scripts/build-images.sh
 ```
 
@@ -159,7 +159,7 @@ curl https://YOUR_INGRESS_IP/v1/execute/EXECUTION_ID/result \
 
 ```bash
 kubectl delete namespace agent-sandbox
-kubectl delete crd sandboxes.agentsandbox.io sandboxclaims.agentsandbox.io sandboxtemplates.agentsandbox.io sandboxwarmpools.agentsandbox.io
+kubectl delete crd sandboxes.agents.x-k8s.io sandboxclaims.extensions.agents.x-k8s.io sandboxtemplates.extensions.agents.x-k8s.io sandboxwarmpools.extensions.agents.x-k8s.io
 ```
 
 ## Development

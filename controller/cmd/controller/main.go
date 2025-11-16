@@ -10,11 +10,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/agent-sandbox/api/pkg/models"
+	"github.com/agent-sandbox/controller/pkg/models"
 	"github.com/agent-sandbox/controller/internal/executor"
 	"github.com/agent-sandbox/controller/internal/storage"
 	"github.com/agent-sandbox/controller/pkg/metrics"
-	"github.com/go-redis/redis/v9"
+	"github.com/redis/go-redis/v9"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/rest"

@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/agent-sandbox/api/internal/queue"
@@ -35,8 +36,12 @@ func (h *ExecuteHandler) HandleExecute(w http.ResponseWriter, r *http.Request) {
 		req.TimeoutSeconds = 30
 	}
 	
+	// Generate DNS-compatible ID (prefix with 'exec' + lowercase UUID)
+	// DNS-1035 requires names to start with alphabetic character
+	executionID := "exec-" + strings.ToLower(uuid.New().String())
+	
 	execution := &models.Execution{
-		ID:             uuid.New().String(),
+		ID:             executionID,
 		Status:         models.StatusPending,
 		Code:           req.Code,
 		TimeoutSeconds: req.TimeoutSeconds,

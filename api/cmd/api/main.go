@@ -14,6 +14,7 @@ import (
 	"github.com/agent-sandbox/api/internal/queue"
 	"github.com/gorilla/mux"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	"github.com/rs/cors"
 )
 
 func main() {
@@ -50,9 +51,17 @@ func main() {
 	api.HandleFunc("/execute/{id}/status", executeHandler.HandleStatus).Methods("GET")
 	api.HandleFunc("/execute/{id}/result", executeHandler.HandleResult).Methods("GET")
 
+	// Configure CORS
+	c := cors.New(cors.Options{
+		AllowedOrigins: []string{"*"}, // In production, specify exact domains
+		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders: []string{"*"},
+		AllowCredentials: true,
+	})
+
 	srv := &http.Server{
 		Addr:         ":8080",
-		Handler:      router,
+		Handler:      c.Handler(router),
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 	}

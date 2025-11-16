@@ -1,7 +1,7 @@
 .PHONY: setup build deploy test clean
 
 PROJECT_ID ?= steam-form-478400-u3
-REGION ?= northamerica-northeast1
+REGION ?= us-central1
 REGISTRY ?= $(REGION)-docker.pkg.dev/$(PROJECT_ID)/agent-sandbox
 VERSION ?= latest
 
@@ -24,7 +24,7 @@ test-e2e:
 
 clean:
 	kubectl delete namespace agent-sandbox --ignore-not-found=true
-	kubectl delete crd sandboxes.agentsandbox.io sandboxclaims.agentsandbox.io sandboxtemplates.agentsandbox.io sandboxwarmpools.agentsandbox.io --ignore-not-found=true
+	kubectl delete crd sandboxes.agents.x-k8s.io sandboxclaims.extensions.agents.x-k8s.io sandboxtemplates.extensions.agents.x-k8s.io sandboxwarmpools.extensions.agents.x-k8s.io --ignore-not-found=true
 
 logs-api:
 	kubectl logs -n agent-sandbox -l app=api-gateway -f

@@ -36,3 +36,4 @@ secrets.yaml
 dist/
 build/
 *.tar.gz
+node_modules

@@ -29,7 +29,7 @@ func NewSandboxExecutor(dynamicClient dynamic.Interface, namespace string) *Sand
 }
 
 func (e *SandboxExecutor) Execute(ctx context.Context, executionID string, code string, timeoutSeconds int) (*ExecutionResult, error) {
-	sandboxClaim, err := e.createSandboxClaim(ctx, executionID)
+	_, err := e.createSandboxClaim(ctx, executionID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create sandbox claim: %w", err)
 	}
@@ -58,21 +58,23 @@ func (e *SandboxExecutor) createSandboxClaim(ctx context.Context, executionID st
 	}()
 	
 	sandboxClaimGVR := schema.GroupVersionResource{
-		Group:    "agentsandbox.io",
+		Group:    "extensions.agents.x-k8s.io",
 		Version:  "v1alpha1",
 		Resource: "sandboxclaims",
 	}
 	
 	sandboxClaim := &unstructured.Unstructured{
 		Object: map[string]interface{}{
-			"apiVersion": "agentsandbox.io/v1alpha1",
+			"apiVersion": "extensions.agents.x-k8s.io/v1alpha1",
 			"kind":       "SandboxClaim",
 			"metadata": map[string]interface{}{
 				"name":      executionID,
 				"namespace": e.namespace,
 			},
 			"spec": map[string]interface{}{
-				"templateName": "python-executor",
+				"sandboxTemplateRef": map[string]interface{}{
+					"name": "python-executor",
+				},
 			},
 		},
 	}
@@ -86,7 +88,7 @@ func (e *SandboxExecutor) createSandboxClaim(ctx context.Context, executionID st
 
 func (e *SandboxExecutor) waitForSandboxReady(ctx context.Context, executionID string) (string, error) {
 	sandboxGVR := schema.GroupVersionResource{
-		Group:    "agentsandbox.io",
+		Group:    "agents.x-k8s.io",
 		Version:  "v1alpha1",
 		Resource: "sandboxes",
 	}
@@ -165,7 +167,7 @@ func (e *SandboxExecutor) executeInSandbox(ctx context.Context, podIP string, co
 
 func (e *SandboxExecutor) deleteSandboxClaim(ctx context.Context, executionID string) error {
 	sandboxClaimGVR := schema.GroupVersionResource{
-		Group:    "agentsandbox.io",
+		Group:    "extensions.agents.x-k8s.io",
 		Version:  "v1alpha1",
 		Resource: "sandboxclaims",
 	}

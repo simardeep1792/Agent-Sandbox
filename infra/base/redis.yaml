@@ -25,6 +25,14 @@ spec:
           limits:
             memory: "512Mi"
             cpu: "200m"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          runAsNonRoot: true
+          runAsUser: 999
+          capabilities:
+            drop:
+            - ALL
         volumeMounts:
         - name: data
           mountPath: /data

@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: execution-controller
+  namespace: agent-sandbox
+  labels:
+    app: execution-controller
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: execution-controller
+  template:
+    metadata:
+      labels:
+        app: execution-controller
+    spec:
+      serviceAccountName: execution-controller
+      containers:
+      - name: controller
+        image: us-central1-docker.pkg.dev/steam-form-478400-u3/agent-sandbox/execution-controller:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: REDIS_URL
+          value: redis://redis-service:6379
+        - name: GCS_BUCKET
+          valueFrom:
+            secretKeyRef:
+              name: execution-service-config
+              key: GCS_BUCKET
+        - name: NAMESPACE
+          value: agent-sandbox
+        resources:
+          requests:
+            cpu: 200m
+            memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 1Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 65532
+          capabilities:
+            drop:
+            - ALL
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: execution-controller
+  namespace: agent-sandbox
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: execution-controller
+  namespace: agent-sandbox
+rules:
+- apiGroups: ["agents.x-k8s.io"]
+  resources: ["sandboxes"]
+  verbs: ["get", "list", "watch", "create", "delete"]
+- apiGroups: ["extensions.agents.x-k8s.io"]
+  resources: ["sandboxclaims"]
+  verbs: ["get", "list", "watch", "create", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: execution-controller
+  namespace: agent-sandbox
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: execution-controller
+subjects:
+- kind: ServiceAccount
+  name: execution-controller
+  namespace: agent-sandbox

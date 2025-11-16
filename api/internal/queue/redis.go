@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/agent-sandbox/api/pkg/models"
-	"github.com/go-redis/redis/v9"
+	"github.com/redis/go-redis/v9"
 )
 
 type RedisQueue struct {
