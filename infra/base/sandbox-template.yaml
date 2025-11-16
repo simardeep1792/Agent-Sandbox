@@ -1,0 +1,50 @@
+apiVersion: agentsandbox.io/v1alpha1
+kind: SandboxTemplate
+metadata:
+  name: python-executor
+  namespace: agent-sandbox
+spec:
+  pod:
+    metadata:
+      labels:
+        app: python-executor
+        sandbox-type: python
+    spec:
+      runtimeClassName: gvisor
+      containers:
+      - name: executor
+        image: northamerica-northeast1-docker.pkg.dev/steam-form-478400-u3/agent-sandbox/python-runtime:latest
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+            ephemeral-storage: "1Gi"
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 1000
+          capabilities:
+            drop:
+            - ALL
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: var-tmp
+          mountPath: /var/tmp
+        - name: home
+          mountPath: /home/sandbox
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      - name: var-tmp
+        emptyDir: {}
+      - name: home
+        emptyDir: {}
+      automountServiceAccountToken: false
+      enableServiceLinks: false

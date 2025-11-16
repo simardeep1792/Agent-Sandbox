@@ -1,0 +1,10 @@
+apiVersion: agentsandbox.io/v1alpha1
+kind: SandboxWarmPool
+metadata:
+  name: python-executor-pool
+  namespace: agent-sandbox
+spec:
+  templateName: python-executor
+  minAvailable: 3
+  maxAvailable: 10
+  ttlSecondsAfterReady: 300
